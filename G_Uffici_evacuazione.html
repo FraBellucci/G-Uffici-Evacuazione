@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uffici – Ordina la Procedura di Evacuazione</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#b71c1c,#c62828,#e53935);min-height:100vh;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.container{background:#fff;width:800px;height:550px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.header{background:linear-gradient(135deg,#7f0000,#b71c1c);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.header h1{font-size:15px;font-weight:700}.header p{font-size:11px;opacity:.8;margin-top:1px}
+button{padding:7px 13px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s}
+.btn-white{background:#fff;color:#7f0000}.btn-white:hover{background:#ffebee}
+.btn-outline{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}.btn-outline:hover{background:rgba(255,255,255,.25)}
+.btn-group{display:flex;gap:8px}
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.hidden{display:none!important}
+
+/* ISTRUZIONI */
+.instr{padding:18px 24px;overflow-y:auto;flex:1}
+.instr h2{color:#7f0000;font-size:16px;margin-bottom:10px}
+.instr p,.instr li{font-size:13px;line-height:1.6;color:#444;margin-bottom:5px}
+.instr ul{margin-left:18px;margin-bottom:10px}
+.how-grid{display:flex;gap:10px;margin:10px 0}
+.how-step{flex:1;background:#ffebee;border-radius:8px;padding:10px;text-align:center;font-size:12px;color:#7f0000;font-weight:600;line-height:1.5}
+.how-step .num{font-size:22px;display:block;margin-bottom:4px}
+.warning-box{background:#fff3e0;border-left:4px solid #e65100;border-radius:7px;padding:10px 12px;font-size:12px;color:#bf360c;line-height:1.6;margin:10px 0}
+.start-btn{background:linear-gradient(135deg,#7f0000,#b71c1c);color:#fff;padding:11px 32px;font-size:14px;border-radius:8px;display:block;margin:14px auto 0;cursor:pointer;border:none;font-weight:600}
+.start-btn:hover{transform:translateY(-2px)}
+
+/* GAME */
+.game-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:10px 14px;gap:8px}
+.round-header{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.round-badge{background:#b71c1c;color:#fff;border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700}
+.round-title{font-size:13px;font-weight:700;color:#7f0000}
+.score-r{margin-left:auto;font-size:12px;color:#666}
+
+.task-box{background:#ffebee;border-left:4px solid #b71c1c;border-radius:8px;padding:10px 14px;flex-shrink:0;font-size:13px;color:#333;line-height:1.5}
+.task-box strong{color:#7f0000}
+
+.game-area{flex:1;display:flex;gap:12px;min-height:0;overflow:hidden}
+.pool-col{flex:1;display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.pool-col h3{font-size:12px;font-weight:700;color:#7f0000;flex-shrink:0;padding-bottom:4px;border-bottom:2px solid #ffcdd2}
+.sequence-col{flex:1;display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.sequence-col h3{font-size:12px;font-weight:700;color:#7f0000;flex-shrink:0;padding-bottom:4px;border-bottom:2px solid #ffcdd2}
+
+.step-card{background:#fff;border:2px solid #ffcdd2;border-radius:8px;padding:7px 10px;font-size:11px;color:#333;line-height:1.4;cursor:pointer;transition:all .2s;user-select:none;font-weight:500;display:flex;align-items:flex-start;gap:6px}
+.step-card:hover{border-color:#b71c1c;background:#ffebee;transform:translateY(-1px)}
+.step-card .step-icon{font-size:15px;flex-shrink:0}
+
+.seq-slot{border:2px dashed #ffcdd2;border-radius:8px;padding:7px 10px;font-size:11px;color:#bbb;min-height:44px;display:flex;align-items:center;gap:6px;transition:all .2s;position:relative}
+.seq-slot.drag-over{border-color:#b71c1c;background:#ffebee}
+.seq-slot.filled{border-style:solid;border-color:#b71c1c;background:#fff8f8}
+.seq-slot.slot-correct{border-color:#2e7d32!important;background:#e8f5e9!important;transition:all .3s}
+.seq-slot.slot-correct .slot-num{color:#2e7d32!important}
+.seq-slot.slot-correct .slot-text{color:#1b5e20!important;font-weight:700!important}
+.seq-slot.slot-wrong{border-color:#c62828!important;background:#ffebee!important;transition:all .3s}
+.seq-slot.slot-wrong .slot-num{color:#c62828!important}
+.seq-slot.slot-wrong .slot-text{color:#b71c1c!important}
+.seq-slot .slot-num{font-size:17px;font-weight:700;color:#ffcdd2;flex-shrink:0;min-width:22px;text-align:center}
+.seq-slot.filled .slot-num{color:#b71c1c}
+.seq-slot .slot-text{font-size:11px;color:#555;font-weight:500;line-height:1.3}
+.rm-x{position:absolute;top:4px;right:4px;background:#9e9e9e;color:#fff;border:none;border-radius:50%;width:14px;height:14px;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+
+.check-row{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.check-btn{background:linear-gradient(135deg,#7f0000,#b71c1c);color:#fff;padding:8px 20px;font-size:12px;border-radius:7px;cursor:pointer;border:none;font-weight:600}
+.check-btn:disabled{background:#ccc;cursor:not-allowed}
+.fb-inline{font-size:12px;color:#555;flex:1}
+
+/* RISULTATO */
+.result-page{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.result-box{text-align:center;max-width:500px}
+.result-icon{font-size:55px;margin-bottom:12px}
+.result-box h2{font-size:20px;font-weight:700;color:#7f0000;margin-bottom:8px}
+.result-box p{font-size:13px;color:#555;line-height:1.6;margin-bottom:15px}
+.result-score{background:#ffebee;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;color:#7f0000;margin-bottom:15px;display:inline-block}
+.result-btns{display:flex;gap:10px;justify-content:center}
+.btn-prim{background:linear-gradient(135deg,#7f0000,#b71c1c);color:#fff;padding:10px 24px;font-size:13px;border-radius:8px;cursor:pointer;border:none;font-weight:600}
+.btn-sec{background:#78909c;color:#fff;padding:10px 24px;font-size:13px;border-radius:8px;cursor:pointer;border:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>🚨 Ordina la Procedura di Evacuazione dell'Ufficio</h1>
+      <p>Modulo 11 – Prevenzione incendi, evacuazione e gestione delle emergenze</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn-outline" onclick="resetGame()">🔄 Ricomincia</button>
+      <button class="btn-white" onclick="window.close()">✕ Esci</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ISTRUZIONI -->
+    <div id="instrPage" class="instr">
+      <h2>🎯 Come funziona</h2>
+      <p>In caso di emergenza in ufficio, ogni azione deve seguire una sequenza precisa. Un ordine sbagliato può ritardare l'evacuazione o mettere a rischio sé stessi e i colleghi.</p>
+      <div class="how-grid">
+        <div class="how-step"><span class="num">📖</span>Leggi tutti i passi disponibili</div>
+        <div class="how-step"><span class="num">↔️</span>Clicca o trascina nell'ordine corretto</div>
+        <div class="how-step"><span class="num">✓</span>Verifica per vedere il risultato</div>
+      </div>
+      <div class="warning-box">
+        ⚠️ Ricorda: durante l'evacuazione non si usa l'ascensore, non si torna indietro a prendere oggetti personali e non si ostruiscono le vie di fuga.
+      </div>
+      <ul>
+        <li>Ci sono <strong>2 sequenze</strong>: evacuazione in caso di incendio e comportamento al punto di raccolta</li>
+        <li>Ogni sequenza ha <strong>5 passi</strong> nell'ordine corretto</li>
+      </ul>
+      <button class="start-btn" onclick="startGame()">▶ Inizia</button>
+    </div>
+
+    <!-- GIOCO -->
+    <div id="gamePage" class="game-wrap hidden">
+      <div class="round-header">
+        <span class="round-badge" id="roundBadge">Sequenza 1/2</span>
+        <span class="round-title" id="roundTitle"></span>
+        <span class="score-r">Corrette: <b id="scoreNum">0</b></span>
+      </div>
+      <div class="task-box" id="taskBox"></div>
+      <div class="game-area">
+        <div class="pool-col">
+          <h3>📝 Azioni disponibili (clicca per aggiungere)</h3>
+          <div id="poolArea"></div>
+        </div>
+        <div class="sequence-col">
+          <h3>🔢 La tua sequenza (ordine 1→5)</h3>
+          <div id="seqArea"></div>
+        </div>
+      </div>
+      <div class="check-row">
+        <button class="check-btn" id="checkBtn" onclick="checkSequence()" disabled>Verifica sequenza ✓</button>
+        <div class="fb-inline" id="fbInline"></div>
+      </div>
+    </div>
+
+    <!-- RISULTATO -->
+    <div id="resultPage" class="result-page hidden">
+      <div class="result-box">
+        <div class="result-icon" id="resultIcon"></div>
+        <h2 id="resultTitle"></h2>
+        <p id="resultText"></p>
+        <div class="result-score" id="resultScore"></div>
+        <div class="result-btns">
+          <button class="btn-prim" onclick="resetGame()">🔄 Rigioca</button>
+          <button class="btn-sec" onclick="window.close()">Torna al corso</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const ROUNDS = [
+  {
+    title: 'Evacuazione in caso di incendio',
+    task: '<strong>Scenario:</strong> Scatta l\'allarme antincendio mentre sei alla tua postazione. Metti in ordine i 5 passi corretti da compiere.',
+    steps: [
+      {id:'a', icon:'💾', text:'Salva rapidamente il lavoro se il PC lo consente — ma solo se richiede pochi secondi'},
+      {id:'b', icon:'🚪', text:'Prima di aprire una porta tocca la superficie con il dorso della mano: se è calda non aprire'},
+      {id:'c', icon:'🏃', text:'Raggiungi l\'uscita di emergenza più vicina seguendo la segnaletica verde'},
+      {id:'d', icon:'🛗', text:'Non usare l\'ascensore: usa solo le scale di emergenza'},
+      {id:'e', icon:'📍', text:'Raggiungi il punto di raccolta indicato nel piano di emergenza'},
+    ],
+    correct: ['b','a','c','d','e']
+  },
+  {
+    title: 'Comportamento al punto di raccolta',
+    task: '<strong>Scenario:</strong> Sei arrivato al punto di raccolta esterno. L\'evacuazione è appena terminata. Metti in ordine i 5 passi corretti.',
+    steps: [
+      {id:'a', icon:'🙋', text:'Segnalati all\'addetto all\'emergenza o al preposto per la verifica delle presenze'},
+      {id:'b', icon:'📵', text:'Non rientrare nell\'edificio per nessun motivo finché non è autorizzato'},
+      {id:'c', icon:'👥', text:'Segnala se manca qualche collega che sai essere rimasto in ufficio'},
+      {id:'d', icon:'📞', text:'Se hai visto qualcosa di utile (dove si è sviluppato il fumo, chi è rimasto) riferiscilo ai soccorritori'},
+      {id:'e', icon:'✅', text:'Rientra nell\'edificio solo dopo l\'autorizzazione esplicita del responsabile dell\'emergenza'},
+    ],
+    correct: ['a','c','b','d','e']
+  }
+];
+
+let cur=0, score=0, seqData=[], draggedId=null;
+
+function startGame(){
+  cur=0; score=0;
+  document.getElementById('scoreNum').textContent='0';
+  loadRound();
+  showPage('gamePage');
+}
+
+function loadRound(){
+  if(cur>=ROUNDS.length){endGame();return;}
+  seqData=Array(5).fill(null);
+  const r=ROUNDS[cur];
+  document.getElementById('roundBadge').textContent='Sequenza '+(cur+1)+'/'+ROUNDS.length;
+  document.getElementById('roundTitle').textContent=r.title;
+  document.getElementById('taskBox').innerHTML=r.task;
+  document.getElementById('fbInline').textContent='';
+  document.getElementById('checkBtn').disabled=true;
+  renderPool(); renderSeq();
+}
+
+function renderPool(){
+  const r=ROUNDS[cur];
+  const area=document.getElementById('poolArea');
+  area.innerHTML='';
+  [...r.steps].sort(()=>Math.random()-.5).forEach(s=>{
+    if(seqData.includes(s.id))return;
+    const d=document.createElement('div');
+    d.className='step-card'; d.draggable=true; d.dataset.id=s.id;
+    d.innerHTML=`<span class="step-icon">${s.icon}</span><span>${s.text}</span>`;
+    d.ondragstart=e=>{draggedId=s.id; d.classList.add('dragging');};
+    d.ondragend=()=>d.classList.remove('dragging');
+    d.onclick=()=>addToFirstEmpty(s.id);
+    area.appendChild(d);
+  });
+}
+
+function addToFirstEmpty(id){
+  const idx=seqData.indexOf(null);
+  if(idx<0)return;
+  seqData[idx]=id;
+  renderPool(); renderSeq();
+  document.getElementById('checkBtn').disabled=seqData.includes(null);
+}
+
+function renderSeq(){
+  const r=ROUNDS[cur];
+  const area=document.getElementById('seqArea');
+  area.innerHTML='';
+  for(let i=0;i<5;i++){
+    const slot=document.createElement('div');
+    slot.className='seq-slot'+(seqData[i]?' filled':'');
+    slot.ondragover=e=>{e.preventDefault(); slot.classList.add('drag-over');};
+    slot.ondragleave=()=>slot.classList.remove('drag-over');
+    slot.ondrop=e=>{e.preventDefault(); slot.classList.remove('drag-over'); dropOnSlot(i);};
+    slot.innerHTML=`<span class="slot-num">${i+1}</span>`;
+    if(seqData[i]){
+      const s=r.steps.find(x=>x.id===seqData[i]);
+      const txt=document.createElement('span');
+      txt.className='slot-text';
+      txt.textContent=s.icon+' '+s.text;
+      slot.appendChild(txt);
+      const rm=document.createElement('button');
+      rm.className='rm-x'; rm.textContent='×';
+      rm.onclick=()=>{seqData[i]=null; renderPool(); renderSeq(); document.getElementById('checkBtn').disabled=seqData.includes(null);};
+      slot.appendChild(rm);
+    } else {
+      const ph=document.createElement('span');
+      ph.style.fontSize='11px'; ph.style.color='#ccc';
+      ph.textContent='Passo '+(i+1);
+      slot.appendChild(ph);
+    }
+    area.appendChild(slot);
+  }
+}
+
+function dropOnSlot(pos){
+  if(!draggedId)return;
+  const existing=seqData.indexOf(draggedId);
+  if(existing>=0)seqData[existing]=null;
+  seqData[pos]=draggedId;
+  draggedId=null;
+  renderPool(); renderSeq();
+  document.getElementById('checkBtn').disabled=seqData.includes(null);
+}
+
+function checkSequence(){
+  const r=ROUNDS[cur];
+  let correct=0;
+  // colora ogni slot verde o rosso
+  const slots=document.getElementById('seqArea').querySelectorAll('.seq-slot');
+  seqData.forEach((id,i)=>{
+    const isCorrect=(id===r.correct[i]);
+    if(isCorrect)correct++;
+    if(slots[i]){
+      slots[i].classList.remove('slot-correct','slot-wrong');
+      slots[i].classList.add(isCorrect?'slot-correct':'slot-wrong');
+      // rimuovi il bottone × per evitare modifiche dopo verifica
+      const rm=slots[i].querySelector('.rm-x');
+      if(rm)rm.remove();
+    }
+  });
+  const allCorrect=correct===5;
+  if(allCorrect)score++;
+  document.getElementById('scoreNum').textContent=score;
+  const fb=document.getElementById('fbInline');
+  fb.innerHTML=allCorrect
+    ?'<span style="color:#2e7d32;font-weight:700">✓ Sequenza corretta!</span>'
+    :'<span style="color:#c62828;font-weight:700">✗ '+correct+'/5 passi corretti.</span> Osserva i rossi e riprova.';
+  document.getElementById('checkBtn').disabled=true;
+  // se non tutti corretti mostra un pulsante "Riprova" esplicito invece del timeout
+  if(!allCorrect){
+    const fb2=document.getElementById('fbInline');
+    setTimeout(()=>{
+      // ricarica il round mantenendo i passi già inseriti ma permettendo modifica
+      loadRound();
+    }, 2500);
+  } else {
+    setTimeout(()=>{cur++; loadRound();}, 1400);
+  }
+}
+
+function endGame(){
+  document.getElementById('resultIcon').textContent=score>=2?'🎉':score===1?'👍':'💪';
+  document.getElementById('resultTitle').textContent=score>=2?'Evacuazione corretta!':score===1?'Buona base!':'Riprova!';
+  document.getElementById('resultText').textContent='Le procedure di evacuazione si imparano prima dell\'emergenza, non durante. I punti critici da ricordare: toccare la porta prima di aprirla, non usare l\'ascensore, non tornare indietro, segnalarsi al punto di raccolta e non rientrare senza autorizzazione.';
+  document.getElementById('resultScore').textContent='Sequenze corrette: '+score+'/'+ROUNDS.length;
+  showPage('resultPage');
+}
+
+function resetGame(){showPage('instrPage');}
+
+function showPage(id){
+  ['instrPage','gamePage','resultPage'].forEach(p=>document.getElementById(p).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+</script>
+</body>
+</html>
